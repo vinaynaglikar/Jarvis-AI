@@ -1,0 +1,11 @@
+{
+  "name": "jarvis-personal-ai-assistant",
+  "version": "1.0.0",
+  "description": "JARVIS - Modern Personal AI Assistant",
+  "scripts": {
+    "start": "node server/src/server.js",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "dev": "node -e \"const { spawn } = require('child_process'); spawn('npm', ['run', 'dev'], { cwd: 'server', stdio: 'inherit', shell: true }); spawn('npm', ['run', 'dev'], { cwd: 'client', stdio: 'inherit', shell: true });\""
+  }
+}

@@ -1,0 +1,198 @@
+:root {
+  --bg-primary: #070a12;
+  --bg-secondary: #0d1222;
+  --bg-card: rgba(15, 23, 42, 0.75);
+  --bg-card-hover: rgba(23, 35, 61, 0.85);
+  
+  --cyan-primary: #00f3ff;
+  --cyan-glow: rgba(0, 243, 255, 0.25);
+  --purple-primary: #8a2be2;
+  --purple-glow: rgba(138, 43, 226, 0.25);
+  
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  
+  --border-cyan: rgba(0, 243, 255, 0.3);
+  --border-muted: rgba(255, 255, 255, 0.1);
+
+  --font-hud: 'Orbitron', sans-serif;
+  --font-sub: 'Rajdhani', sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(138, 43, 226, 0.04) 0%, transparent 40%);
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 243, 255, 0.3);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cyan-primary);
+}
+
+/* Futuristic HUD Utilities */
+.font-hud {
+  font-family: var(--font-hud);
+}
+.font-sub {
+  font-family: var(--font-sub);
+}
+
+.hud-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-muted);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.25s ease;
+}
+
+.hud-panel:hover {
+  border-color: rgba(0, 243, 255, 0.25);
+}
+
+.hud-panel-cyan {
+  border-color: var(--border-cyan);
+  box-shadow: 0 0 15px var(--cyan-glow);
+}
+
+.hud-btn {
+  background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(138, 43, 226, 0.1));
+  border: 1px solid var(--border-cyan);
+  color: var(--cyan-primary);
+  font-family: var(--font-sub);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.hud-btn:hover {
+  background: var(--cyan-primary);
+  color: #000;
+  box-shadow: 0 0 20px var(--cyan-primary);
+}
+
+.hud-btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border-muted);
+  color: var(--text-muted);
+}
+.hud-btn-ghost:hover {
+  border-color: var(--cyan-primary);
+  color: var(--cyan-primary);
+}
+
+.hud-input {
+  background: rgba(13, 18, 34, 0.8);
+  border: 1px solid var(--border-muted);
+  color: var(--text-main);
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  outline: none;
+  width: 100%;
+  font-family: var(--font-body);
+  transition: border-color 0.2s;
+}
+
+.hud-input:focus {
+  border-color: var(--cyan-primary);
+  box-shadow: 0 0 10px var(--cyan-glow);
+}
+
+/* Holographic Pulse Animations */
+@keyframes pulseGlow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 15px var(--cyan-glow);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.6);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes waveBar {
+  0%, 100% { height: 10px; }
+  50% { height: 40px; }
+}
+
+.voice-wave-bar {
+  width: 4px;
+  background: var(--cyan-primary);
+  border-radius: 2px;
+  animation: waveBar 1s ease-in-out infinite;
+}
+
+/* Markdown styling inside messages */
+.markdown-body {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+.markdown-body code {
+  background: rgba(0, 0, 0, 0.4);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-family: monospace;
+  color: var(--cyan-primary);
+}
+.markdown-body pre {
+  background: #050810;
+  border: 1px solid var(--border-muted);
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.8rem 0;
+}
+.markdown-body pre code {
+  background: transparent;
+  padding: 0;
+  color: #e2e8f0;
+}
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8rem 0;
+}
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border-muted);
+  padding: 0.5rem 0.8rem;
+  text-align: left;
+}
+.markdown-body th {
+  background: rgba(0, 243, 255, 0.1);
+  color: var(--cyan-primary);
+}
