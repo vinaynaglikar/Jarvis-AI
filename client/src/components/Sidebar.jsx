@@ -13,65 +13,106 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-const Sidebar = ({ activeTab, setActiveTab }) => {
+const Sidebar = ({ activeTab, setActiveTab, onOpenAuth }) => {
   const { user, logout } = useAuth();
 
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'chat', label: 'Chat System', icon: MessageSquare },
-    { id: 'voice', label: 'Voice Assistant', icon: Mic },
-    { id: 'tasks', label: 'Tasks', icon: CheckSquare },
-    { id: 'notes', label: 'Notes', icon: FileText },
-    { id: 'reminders', label: 'Reminders', icon: Bell },
-    { id: 'memory', label: 'Memory System', icon: Brain },
-    { id: 'providers', label: 'AI Providers', icon: Cpu },
-    { id: 'settings', label: 'Settings & Profile', icon: Settings },
+  const sections = [
+    {
+      label: 'Workspace',
+      items: [
+        { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+        { id: 'chat', label: 'Chat', icon: MessageSquare },
+        { id: 'voice', label: 'Voice', icon: Mic }
+      ]
+    },
+    {
+      label: 'Organize',
+      items: [
+        { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+        { id: 'notes', label: 'Notes', icon: FileText },
+        { id: 'reminders', label: 'Reminders', icon: Bell },
+        { id: 'memory', label: 'Memory', icon: Brain }
+      ]
+    },
+    {
+      label: 'System',
+      items: [
+        { id: 'providers', label: 'Providers', icon: Cpu },
+        { id: 'settings', label: 'Settings', icon: Settings }
+      ]
+    }
   ];
 
   return (
-    <aside className="w-64 border-r border-[var(--border-muted)] bg-[var(--bg-secondary)] flex flex-col justify-between h-[calc(100vh-4rem)] p-3 shrink-0 hidden md:flex">
-      {/* Nav List */}
-      <nav className="space-y-1">
-        <div className="px-3 py-2 text-[10px] font-hud uppercase tracking-widest text-[var(--text-dim)]">
-          System Core
-        </div>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
+    <aside className="w-60 border-r border-[var(--border-subtle)] bg-[var(--bg-deep)] flex-col justify-between p-4 shrink-0 hidden md:flex overflow-y-auto">
+      <nav className="flex flex-col">
+        {sections.map((section, idx) => (
+          <div key={section.label} className={idx === 0 ? '' : 'mt-6'}>
+            <div className="px-3 mb-2 text-[12px] font-medium text-[var(--text-muted)]">
+              {section.label}
+            </div>
+            <div className="space-y-1">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
 
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg font-sub text-sm font-semibold transition-all ${
-                isActive
-                  ? 'bg-[var(--cyan-primary)]/15 text-[var(--cyan-primary)] border border-[var(--border-cyan)] shadow-[0_0_12px_var(--cyan-glow)]'
-                  : 'text-[var(--text-muted)] hover:bg-slate-800/50 hover:text-white'
-              }`}
-            >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-[var(--cyan-primary)]' : 'text-slate-400'}`} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full h-9 px-3 rounded-lg flex items-center gap-3 text-[14px] transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[var(--bg-raised)] text-[var(--text-primary)] font-medium border border-[var(--border-subtle)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]/60 hover:text-[var(--text-primary)] border border-transparent'
+                    }`}
+                  >
+                    <Icon
+                      size={16}
+                      strokeWidth={1.5}
+                      className={`shrink-0 ${
+                        isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
-      {/* Bottom User status / Logout */}
-      {user && (
-        <div className="pt-3 border-t border-[var(--border-muted)] space-y-2">
-          <div className="px-3 py-1 flex items-center justify-between text-xs">
-            <span className="text-[var(--text-dim)] font-sub">Status: Active</span>
-            <span className="text-emerald-400 font-mono text-[10px]">AUTH OK</span>
-          </div>
-          <button
-            onClick={logout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-sub font-semibold text-rose-400 hover:bg-rose-500/10 border border-rose-500/20 transition-all"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>DISCONNECT / LOGOUT</span>
-          </button>
+      {/* Bottom account status */}
+      <div className="pt-4 mt-4 border-t border-[var(--border-subtle)] space-y-2">
+        <div className="px-3 flex items-center justify-between text-[12px]">
+          <span className="text-[var(--text-secondary)] truncate">
+            {user?.name || 'Guest'}
+          </span>
+          <span className="font-mono-num text-[var(--text-muted)]">
+            {user?.isGuest ? 'guest' : 'active'}
+          </span>
         </div>
-      )}
+
+        {user && !user.isGuest ? (
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full h-8 px-3 rounded-lg flex items-center gap-2 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            <LogOut size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+            <span>Sign out</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="w-full btn-secondary h-8 text-[13px]"
+          >
+            Sign in
+          </button>
+        )}
+      </div>
     </aside>
   );
 };

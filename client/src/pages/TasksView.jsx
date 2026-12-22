@@ -6,8 +6,6 @@ import {
   Trash2,
   Calendar,
   Tag,
-  AlertCircle,
-  Filter,
   Search
 } from 'lucide-react';
 import { api } from '../services/api';
@@ -17,8 +15,7 @@ const TasksView = () => {
   const [filterPriority, setFilterPriority] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  
-  // New task form state
+
   const [showAddModal, setShowAddModal] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -82,84 +79,94 @@ const TasksView = () => {
         : filterStatus === 'completed'
         ? t.completed
         : !t.completed;
-    const matchesQuery = (t.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    const matchesQuery =
+      (t.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       (t.description || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesPriority && matchesStatus && matchesQuery;
   });
 
+  const getPriorityColor = (p) => {
+    if (p === 'high') return 'var(--negative)';
+    if (p === 'medium') return 'var(--warning)';
+    return 'var(--positive)';
+  };
+
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Header & Add button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 max-w-6xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-hud font-extrabold text-white flex items-center gap-3">
-            <CheckSquare className="w-7 h-7 text-purple-400" />
-            <span>JARVIS AGENDA & TASKS</span>
+          <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+            Tasks
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Organize personal tasks and priorities. JARVIS can also add tasks via voice or chat!
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            Organize agenda items and priorities
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => setShowAddModal(true)}
-          className="hud-btn text-xs py-2 px-4"
+          className="btn-primary self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4" />
-          <span>ADD NEW TASK</span>
+          <Plus size={16} strokeWidth={1.5} />
+          <span>Add task</span>
         </button>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="hud-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="surface-card p-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-[var(--text-dim)]" />
+          <Search
+            size={16}
+            strokeWidth={1.5}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+          />
           <input
             type="text"
-            placeholder="Search tasks..."
+            placeholder="Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="hud-input pl-9 py-2 text-xs"
+            className="field-input pl-9 h-9 text-[13px]"
           />
         </div>
 
-        <div className="flex items-center gap-3 text-xs">
-          <div className="flex items-center gap-1.5 font-sub text-[var(--text-muted)]">
-            <Filter className="w-3.5 h-3.5" />
-            <span>Filter:</span>
-          </div>
-
+        <div className="flex items-center gap-2">
           <select
+            aria-label="Filter by status"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="hud-input py-1.5 px-3 text-xs bg-slate-900 w-32"
+            className="field-input h-9 py-0 px-3 text-[13px] w-36"
           >
-            <option value="all">All Status</option>
+            <option value="all">All status</option>
             <option value="pending">Pending</option>
             <option value="completed">Completed</option>
           </select>
 
           <select
+            aria-label="Filter by priority"
             value={filterPriority}
             onChange={(e) => setFilterPriority(e.target.value)}
-            className="hud-input py-1.5 px-3 text-xs bg-slate-900 w-32"
+            className="field-input h-9 py-0 px-3 text-[13px] w-36"
           >
-            <option value="all">All Priority</option>
-            <option value="high">High Priority</option>
+            <option value="all">All priority</option>
+            <option value="high">High</option>
             <option value="medium">Medium</option>
-            <option value="low">Low Priority</option>
+            <option value="low">Low</option>
           </select>
         </div>
       </div>
 
-      {/* Task List Grid */}
-      <div className="space-y-3">
+      {/* Task List */}
+      <div className="space-y-2">
         {filteredTasks.length === 0 ? (
-          <div className="hud-panel p-12 text-center space-y-3">
-            <CheckSquare className="w-12 h-12 text-slate-700 mx-auto" />
-            <p className="font-hud text-sm text-[var(--text-muted)]">NO TASKS FOUND</p>
-            <p className="text-xs text-[var(--text-dim)]">
-              You have no matching tasks in your agenda.
+          <div className="surface-card p-12 text-center space-y-2">
+            <CheckSquare size={24} strokeWidth={1.5} className="text-[var(--text-muted)] mx-auto" />
+            <p className="text-[14px] font-medium text-[var(--text-primary)]">
+              No tasks found
+            </p>
+            <p className="text-[13px] text-[var(--text-muted)]">
+              Create a task above or ask JARVIS in chat
             </p>
           </div>
         ) : (
@@ -168,64 +175,69 @@ const TasksView = () => {
             return (
               <div
                 key={taskId}
-                className={`hud-panel p-4 flex items-center justify-between gap-4 transition-all ${
-                  task.completed ? 'opacity-60 bg-black/40' : ''
+                className={`surface-card px-4 py-3 flex items-center justify-between gap-4 transition-opacity ${
+                  task.completed ? 'opacity-60' : ''
                 }`}
               >
-                <div className="flex items-start gap-3 flex-1">
+                <div className="flex items-start gap-3 flex-1 min-w-0">
                   <button
+                    type="button"
                     onClick={() => handleToggleComplete(task)}
-                    className="mt-1 text-slate-400 hover:text-[var(--cyan-primary)] transition-colors"
+                    aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
+                    className="mt-0.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer shrink-0"
                   >
                     {task.completed ? (
-                      <CheckSquare className="w-5 h-5 text-emerald-400" />
+                      <CheckSquare size={16} strokeWidth={1.5} className="text-[var(--positive)]" />
                     ) : (
-                      <Square className="w-5 h-5" />
+                      <Square size={16} strokeWidth={1.5} />
                     )}
                   </button>
 
-                  <div className="space-y-1">
-                    <h4 className={`font-semibold text-sm text-white ${task.completed ? 'line-through text-slate-400' : ''}`}>
+                  <div className="min-w-0 space-y-1">
+                    <h3
+                      className={`text-[14px] font-medium text-[var(--text-primary)] ${
+                        task.completed ? 'line-through text-[var(--text-muted)]' : ''
+                      }`}
+                    >
                       {task.title}
-                    </h4>
+                    </h3>
                     {task.description && (
-                      <p className="text-xs text-[var(--text-muted)]">{task.description}</p>
+                      <p className="text-[13px] text-[var(--text-secondary)]">
+                        {task.description}
+                      </p>
                     )}
 
-                    <div className="flex items-center gap-3 text-[11px] font-sub text-[var(--text-dim)] pt-1">
+                    <div className="flex flex-wrap items-center gap-4 text-[12px] text-[var(--text-muted)]">
                       {task.dueDate && (
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-cyan-400" />
-                          <span>Due: {task.dueDate}</span>
+                        <span className="inline-flex items-center gap-1.5 font-mono-num">
+                          <Calendar size={14} strokeWidth={1.5} />
+                          <span>{task.dueDate}</span>
                         </span>
                       )}
-                      <span className="flex items-center gap-1">
-                        <Tag className="w-3 h-3 text-purple-400" />
-                        <span>{task.category}</span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Tag size={14} strokeWidth={1.5} />
+                        <span>{task.category || 'General'}</span>
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`text-[10px] font-hud uppercase px-2.5 py-1 rounded border font-bold ${
-                      task.priority === 'high'
-                        ? 'bg-rose-950/60 border-rose-700 text-rose-300'
-                        : task.priority === 'medium'
-                        ? 'bg-amber-950/60 border-amber-700 text-amber-300'
-                        : 'bg-emerald-950/60 border-emerald-700 text-emerald-300'
-                    }`}
-                  >
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-mono-num px-2.5 py-1 rounded-md bg-[var(--bg-deep)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: getPriorityColor(task.priority) }}
+                    />
                     {task.priority}
                   </span>
 
                   <button
+                    type="button"
                     onClick={() => handleDeleteTask(taskId)}
-                    className="text-slate-500 hover:text-rose-400 p-1.5 rounded transition-colors"
+                    className="btn-ghost h-8 w-8 px-0 text-[var(--text-muted)] hover:text-[var(--negative)]"
                     title="Delete task"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 size={16} strokeWidth={1.5} />
                   </button>
                 </div>
               </div>
@@ -234,43 +246,51 @@ const TasksView = () => {
         )}
       </div>
 
-      {/* Modal Form for Add Task */}
+      {/* Add Task Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="hud-panel w-full max-w-md p-6 space-y-4 border-[var(--border-cyan)]">
-            <h3 className="font-hud font-bold text-lg text-white">ADD NEW AGENDA TASK</h3>
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+          <div className="surface-card w-full max-w-md p-6 space-y-5 border-[var(--border-strong)]">
+            <h2 className="text-[18px] font-medium text-[var(--text-primary)]">
+              Add task
+            </h2>
 
             <form onSubmit={handleCreateTask} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Task Title *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Title
+                </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Study Java Collections"
-                  className="hud-input text-sm"
+                  placeholder="Review API endpoints"
+                  className="field-input"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Description</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Description
+                </label>
                 <textarea
                   rows="3"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Add context or notes..."
-                  className="hud-input text-sm"
-                ></textarea>
+                  placeholder="Optional details"
+                  className="field-input"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-sub text-[var(--text-muted)]">Priority</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] text-[var(--text-secondary)]">
+                    Priority
+                  </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="hud-input text-xs bg-slate-900"
+                    className="field-input text-[13px]"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -278,14 +298,16 @@ const TasksView = () => {
                   </select>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-sub text-[var(--text-muted)]">Due Date</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] text-[var(--text-secondary)]">
+                    Due date
+                  </label>
                   <input
                     type="text"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    placeholder="e.g. Tomorrow or 2026-10-05"
-                    className="hud-input text-xs"
+                    placeholder="2026-12-25"
+                    className="field-input text-[13px]"
                   />
                 </div>
               </div>
@@ -294,12 +316,12 @@ const TasksView = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="hud-btn-ghost text-xs py-2 px-4"
+                  className="btn-secondary"
                 >
-                  CANCEL
+                  Cancel
                 </button>
-                <button type="submit" className="hud-btn text-xs py-2 px-4">
-                  SAVE TASK
+                <button type="submit" className="btn-primary">
+                  Save task
                 </button>
               </div>
             </form>

@@ -17,7 +17,7 @@ import ProvidersView from './pages/ProvidersView';
 import SettingsView from './pages/SettingsView';
 
 const MainAppContent = () => {
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [initialChatPrompt, setInitialChatPrompt] = useState('');
@@ -29,24 +29,36 @@ const MainAppContent = () => {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-[var(--bg-primary)] flex items-center justify-center font-hud text-[var(--cyan-primary)] text-sm animate-pulse">
-        INITIALIZING JARVIS PROTOCOLS...
+      <div className="h-screen w-screen bg-[var(--bg-primary)] flex items-center justify-center text-[13px] font-mono-num text-[var(--text-secondary)]">
+        Loading workspace
       </div>
     );
   }
 
+  const isChat = activeTab === 'chat';
+
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-main)] flex flex-col">
+    <div className="min-h-screen md:h-screen md:overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] flex flex-col">
       <Navbar
         onOpenAuth={() => setIsAuthOpen(true)}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
       />
 
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          onOpenAuth={() => setIsAuthOpen(true)}
+        />
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 pb-20 md:pb-6">
+        <main
+          className={`flex-1 min-h-0 p-4 md:p-6 ${
+            isChat
+              ? 'overflow-hidden pb-20 md:pb-6 flex flex-col'
+              : 'overflow-y-auto pb-20 md:pb-8'
+          }`}
+        >
           {activeTab === 'dashboard' && (
             <DashboardView
               setActiveTab={setActiveTab}
@@ -59,23 +71,16 @@ const MainAppContent = () => {
           )}
 
           {activeTab === 'voice' && <VoiceView />}
-
           {activeTab === 'tasks' && <TasksView />}
-
           {activeTab === 'notes' && <NotesView />}
-
           {activeTab === 'reminders' && <RemindersView />}
-
           {activeTab === 'memory' && <MemoryView />}
-
           {activeTab === 'providers' && <ProvidersView />}
-
           {activeTab === 'settings' && <SettingsView />}
         </main>
       </div>
 
       <MobileNav activeTab={activeTab} setActiveTab={setActiveTab} />
-
       <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
   );

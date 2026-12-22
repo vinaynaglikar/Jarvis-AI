@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Bot, User, Lock, Mail, X, ShieldCheck } from 'lucide-react';
+import { User, Lock, Mail, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const AuthModal = ({ isOpen, onClose }) => {
   const { login, register } = useAuth();
 
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+  const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,108 +34,127 @@ const AuthModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50">
-      <div className="hud-panel w-full max-w-md p-6 space-y-6 border-[var(--border-cyan)] shadow-[0_0_40px_var(--cyan-glow)] relative">
+    <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+      <div className="surface-card w-full max-w-md p-6 space-y-6 border-[var(--border-strong)] relative">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 text-slate-500 hover:text-white"
+          aria-label="Close"
+          className="absolute right-4 top-4 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X size={16} strokeWidth={1.5} />
         </button>
 
         {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-full border border-[var(--cyan-primary)] bg-[var(--cyan-primary)]/10 flex items-center justify-center mx-auto animate-pulse-glow">
-            <Bot className="w-6 h-6 text-[var(--cyan-primary)]" />
-          </div>
-          <h2 className="font-hud font-bold text-xl text-white tracking-wider">
-            JARVIS ACCESS AUTHENTICATION
+        <div className="space-y-1 pr-8">
+          <h2 className="text-[20px] font-medium text-[var(--text-primary)]">
+            {mode === 'login' ? 'Sign in to JARVIS' : 'Create account'}
           </h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            Authenticate to access your personal dashboard and memories.
+          <p className="text-[13px] text-[var(--text-secondary)]">
+            Sync your tasks, notes, reminders, and long-term memory
           </p>
         </div>
 
-        {/* Tab switch */}
-        <div className="flex border-b border-[var(--border-muted)] font-hud text-xs">
+        {/* Mode switch */}
+        <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[var(--bg-deep)] border border-[var(--border-subtle)]">
           <button
+            type="button"
             onClick={() => {
               setMode('login');
               setError('');
             }}
-            className={`flex-1 py-2 font-bold transition-all ${
+            className={`h-8 rounded-md text-[13px] font-medium transition-colors ${
               mode === 'login'
-                ? 'text-[var(--cyan-primary)] border-b-2 border-[var(--cyan-primary)]'
-                : 'text-slate-500 hover:text-white'
+                ? 'bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            LOGIN
+            Sign in
           </button>
           <button
+            type="button"
             onClick={() => {
               setMode('register');
               setError('');
             }}
-            className={`flex-1 py-2 font-bold transition-all ${
+            className={`h-8 rounded-md text-[13px] font-medium transition-colors ${
               mode === 'register'
-                ? 'text-[var(--cyan-primary)] border-b-2 border-[var(--cyan-primary)]'
-                : 'text-slate-500 hover:text-white'
+                ? 'bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-subtle)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            REGISTER
+            Register
           </button>
         </div>
 
         {error && (
-          <div className="text-xs p-2.5 rounded bg-rose-950/50 border border-rose-700 text-rose-300">
+          <div className="text-[13px] p-3 rounded-lg bg-[#2a1518] border border-[var(--negative)]/40 text-[#f5a3a6]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
-            <div className="space-y-1">
-              <label className="text-xs font-sub text-[var(--text-muted)]">Full Name</label>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] text-[var(--text-secondary)]">
+                Name
+              </label>
               <div className="relative">
-                <User className="w-4 h-4 absolute left-3 top-3 text-[var(--text-dim)]" />
+                <User
+                  size={16}
+                  strokeWidth={1.5}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                />
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Commander"
-                  className="hud-input pl-9 text-xs"
+                  placeholder="Alex Mercer"
+                  className="field-input pl-9"
                 />
               </div>
             </div>
           )}
 
-          <div className="space-y-1">
-            <label className="text-xs font-sub text-[var(--text-muted)]">Email Address</label>
+          <div className="space-y-1.5">
+            <label className="block text-[13px] text-[var(--text-secondary)]">
+              Email
+            </label>
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3 top-3 text-[var(--text-dim)]" />
+              <Mail
+                size={16}
+                strokeWidth={1.5}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="user@jarvis.local"
-                className="hud-input pl-9 text-xs"
+                placeholder="name@example.com"
+                className="field-input pl-9"
               />
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-sub text-[var(--text-muted)]">Password</label>
+          <div className="space-y-1.5">
+            <label className="block text-[13px] text-[var(--text-secondary)]">
+              Password
+            </label>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-3 text-[var(--text-dim)]" />
+              <Lock
+                size={16}
+                strokeWidth={1.5}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+              />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="hud-input pl-9 text-xs"
+                placeholder="Enter password"
+                className="field-input pl-9"
               />
             </div>
           </div>
@@ -143,10 +162,13 @@ const AuthModal = ({ isOpen, onClose }) => {
           <button
             type="submit"
             disabled={loading}
-            className="hud-btn w-full justify-center py-2.5 text-xs font-hud"
+            className="btn-primary w-full"
           >
-            <ShieldCheck className="w-4 h-4" />
-            <span>{loading ? 'AUTHENTICATING...' : mode === 'login' ? 'ACCESS SYSTEM' : 'CREATE ACCOUNT'}</span>
+            {loading
+              ? 'Authenticating...'
+              : mode === 'login'
+              ? 'Sign in'
+              : 'Create account'}
           </button>
         </form>
       </div>

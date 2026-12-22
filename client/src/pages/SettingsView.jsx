@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Settings,
-  User,
-  Lock,
-  Globe,
-  Palette,
-  Shield,
-  Check,
-  AlertTriangle
-} from 'lucide-react';
+import { User, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 
@@ -18,7 +9,6 @@ const SettingsView = () => {
   const [name, setName] = useState(user?.name || '');
   const [preferredLanguage, setPreferredLanguage] = useState(user?.preferredLanguage || 'en-US');
 
-  // Change password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passMsg, setPassMsg] = useState({ type: '', text: '' });
@@ -29,7 +19,7 @@ const SettingsView = () => {
     setProfileMsg('');
     try {
       await updateUserProfile({ name, preferredLanguage });
-      setProfileMsg('Profile settings saved successfully.');
+      setProfileMsg('Profile saved');
     } catch (err) {
       setProfileMsg(`Error: ${err.message}`);
     }
@@ -42,7 +32,7 @@ const SettingsView = () => {
 
     try {
       await api.changePassword(currentPassword, newPassword);
-      setPassMsg({ type: 'success', text: 'Password changed successfully.' });
+      setPassMsg({ type: 'success', text: 'Password updated' });
       setCurrentPassword('');
       setNewPassword('');
     } catch (err) {
@@ -51,59 +41,66 @@ const SettingsView = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-hud font-extrabold text-white flex items-center gap-3">
-          <Settings className="w-7 h-7 text-[var(--cyan-primary)]" />
-          <span>JARVIS CONFIGURATION & PROFILE</span>
+        <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+          Settings
         </h1>
-        <p className="text-xs text-[var(--text-muted)] mt-1">
-          Manage system preferences, security credentials, and privacy options.
+        <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+          Account profile, language, and password settings
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* Profile Card */}
-        <div className="hud-panel p-6 space-y-4">
-          <h3 className="font-hud font-bold text-sm text-white flex items-center gap-2 pb-3 border-b border-[var(--border-muted)]">
-            <User className="w-4 h-4 text-[var(--cyan-primary)]" />
-            <span>USER PROFILE & PREFERENCES</span>
-          </h3>
+        <section className="surface-card p-6 space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[var(--border-subtle)]">
+            <User size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+            <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+              Profile
+            </h2>
+          </div>
 
           {profileMsg && (
-            <div className="text-xs p-2 rounded bg-[var(--cyan-primary)]/10 text-[var(--cyan-primary)] border border-[var(--border-cyan)]">
+            <div className="text-[13px] p-3 rounded-lg bg-[var(--accent-muted)] border border-[var(--accent-border)] text-[var(--accent)]">
               {profileMsg}
             </div>
           )}
 
           <form onSubmit={handleUpdateProfile} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-xs font-sub text-[var(--text-muted)]">Full Name</label>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] text-[var(--text-secondary)]">
+                Display name
+              </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="hud-input text-xs"
+                className="field-input"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-sub text-[var(--text-muted)]">Email Address</label>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] text-[var(--text-secondary)]">
+                Email
+              </label>
               <input
                 type="email"
                 disabled
                 value={user?.email || ''}
-                className="hud-input text-xs opacity-60 bg-black/40 cursor-not-allowed"
+                className="field-input opacity-60 cursor-not-allowed"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-sub text-[var(--text-muted)]">Preferred Speech Language</label>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] text-[var(--text-secondary)]">
+                Speech language
+              </label>
               <select
                 value={preferredLanguage}
                 onChange={(e) => setPreferredLanguage(e.target.value)}
-                className="hud-input text-xs bg-slate-900"
+                className="field-input text-[13px]"
               >
                 <option value="en-US">English (United States)</option>
                 <option value="en-GB">English (United Kingdom)</option>
@@ -113,25 +110,27 @@ const SettingsView = () => {
               </select>
             </div>
 
-            <button type="submit" className="hud-btn text-xs py-2 px-4 w-full justify-center">
-              SAVE PROFILE
+            <button type="submit" className="btn-primary w-full">
+              Save profile
             </button>
           </form>
-        </div>
+        </section>
 
-        {/* Security / Password Card */}
-        <div className="hud-panel p-6 space-y-4">
-          <h3 className="font-hud font-bold text-sm text-white flex items-center gap-2 pb-3 border-b border-[var(--border-muted)]">
-            <Lock className="w-4 h-4 text-purple-400" />
-            <span>SECURITY & CREDENTIALS</span>
-          </h3>
+        {/* Security Card */}
+        <section className="surface-card p-6 space-y-5">
+          <div className="flex items-center gap-2 pb-3 border-b border-[var(--border-subtle)]">
+            <Lock size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+            <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+              Password
+            </h2>
+          </div>
 
           {passMsg.text && (
             <div
-              className={`text-xs p-2 rounded border ${
+              className={`text-[13px] p-3 rounded-lg border ${
                 passMsg.type === 'success'
-                  ? 'bg-emerald-950/40 border-emerald-700 text-emerald-300'
-                  : 'bg-rose-950/40 border-rose-700 text-rose-300'
+                  ? 'bg-[#12261e] border-[var(--positive)]/40 text-[#8ce0b7]'
+                  : 'bg-[#2a1518] border-[var(--negative)]/40 text-[#f5a3a6]'
               }`}
             >
               {passMsg.text}
@@ -139,33 +138,37 @@ const SettingsView = () => {
           )}
 
           <form onSubmit={handleChangePassword} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-xs font-sub text-[var(--text-muted)]">Current Password</label>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] text-[var(--text-secondary)]">
+                Current password
+              </label>
               <input
                 type="password"
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="hud-input text-xs"
+                className="field-input"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-sub text-[var(--text-muted)]">New Password</label>
+            <div className="space-y-1.5">
+              <label className="block text-[13px] text-[var(--text-secondary)]">
+                New password
+              </label>
               <input
                 type="password"
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="hud-input text-xs"
+                className="field-input"
               />
             </div>
 
-            <button type="submit" className="hud-btn text-xs py-2 px-4 w-full justify-center">
-              UPDATE PASSWORD
+            <button type="submit" className="btn-primary w-full">
+              Update password
             </button>
           </form>
-        </div>
+        </section>
       </div>
     </div>
   );

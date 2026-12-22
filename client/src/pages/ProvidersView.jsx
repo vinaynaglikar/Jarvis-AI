@@ -1,28 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import {
   Cpu,
-  CheckCircle,
-  XCircle,
   RefreshCw,
   Zap,
   Server,
-  Cloud,
-  Shield,
-  ExternalLink
+  Cloud
 } from 'lucide-react';
 import { useAI } from '../context/AIContext';
-import { api } from '../services/api';
 
 const ProvidersView = () => {
   const { activeProvider, activeModel, providerStatuses, fetchProviders, updateAISettings } = useAI();
 
-  const [selectedProvider, setSelectedProvider] = useState(activeProvider);
   const [selectedModel, setSelectedModel] = useState(activeModel);
   const [isUpdating, setIsUpdating] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    setSelectedProvider(activeProvider);
     setSelectedModel(activeModel);
   }, [activeProvider, activeModel]);
 
@@ -32,7 +25,7 @@ const ProvidersView = () => {
 
     try {
       await updateAISettings(pName, modelName);
-      setMessage(`AI Provider updated to ${pName.toUpperCase()}`);
+      setMessage(`Active provider switched to ${pName}`);
     } catch (err) {
       setMessage(`Error: ${err.message}`);
     } finally {
@@ -43,68 +36,67 @@ const ProvidersView = () => {
   const providersConfig = [
     {
       id: 'ollama',
-      name: 'Ollama (Local AI)',
-      type: 'Zero-Cost Local',
-      description: 'Primary zero-cost AI provider running locally on your hardware. Works 100% offline.',
+      name: 'Ollama',
+      type: 'Local runtime',
+      description: 'Local open-source LLM inference running on your machine with zero API cost',
       icon: Server,
       defaultModel: 'llama3',
-      setupNotes: 'Run `ollama serve` and `ollama pull llama3` in your command line.'
+      setupNotes: 'Run ollama serve and ollama pull llama3 in your terminal'
     },
     {
       id: 'gemini',
-      name: 'Google Gemini AI',
-      type: 'Free Cloud Tier',
-      description: 'High-speed cloud AI engine using Google Gemini 1.5 Flash.',
+      name: 'Google Gemini',
+      type: 'Cloud API',
+      description: 'Cloud inference powered by Gemini 1.5 Flash',
       icon: Cloud,
       defaultModel: 'gemini-1.5-flash',
-      setupNotes: 'Configure GEMINI_API_KEY in server/.env file.'
+      setupNotes: 'Configure GEMINI_API_KEY in server/.env'
     },
     {
       id: 'groq',
-      name: 'Groq Cloud Llama3',
-      type: 'Ultra-Fast Free Cloud',
-      description: 'Extremely fast inference using Groq LPUs running open-source Llama 3 models.',
+      name: 'Groq Cloud',
+      type: 'Cloud LPU',
+      description: 'Low-latency inference running open-source Llama 3 models',
       icon: Zap,
       defaultModel: 'llama-3.3-70b-versatile',
-      setupNotes: 'Configure GROQ_API_KEY in server/.env file.'
+      setupNotes: 'Configure GROQ_API_KEY in server/.env'
     },
     {
       id: 'huggingface',
-      name: 'Hugging Face Inference API',
-      type: 'Free Cloud Tier',
-      description: 'Access thousands of open-source LLM models hosted on Hugging Face.',
+      name: 'Hugging Face',
+      type: 'Inference API',
+      description: 'Hosted open-source models via Hugging Face Inference API',
       icon: Cpu,
       defaultModel: 'mistralai/Mistral-7B-Instruct-v0.3',
-      setupNotes: 'Configure HUGGINGFACE_API_KEY in server/.env file.'
+      setupNotes: 'Configure HUGGINGFACE_API_KEY in server/.env'
     }
   ];
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-hud font-extrabold text-white flex items-center gap-3">
-            <Cpu className="w-7 h-7 text-[var(--cyan-primary)]" />
-            <span>AI PROVIDER MANAGEMENT</span>
+          <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+            AI providers
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            JARVIS uses an abstraction layer allowing instant switching between local & cloud AI models.
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            Switch between local and cloud inference backends
           </p>
         </div>
 
         <button
+          type="button"
           onClick={fetchProviders}
-          className="hud-btn-ghost text-xs py-2 px-3 flex items-center gap-2"
+          className="btn-secondary self-start sm:self-auto"
         >
-          <RefreshCw className="w-4 h-4" />
-          <span>PING & REFRESH</span>
+          <RefreshCw size={16} strokeWidth={1.5} />
+          <span>Refresh status</span>
         </button>
       </div>
 
-      {/* Notification banner */}
       {message && (
-        <div className="hud-panel p-3 text-xs font-hud text-[var(--cyan-primary)] border-[var(--border-cyan)] bg-[var(--cyan-primary)]/10">
+        <div className="surface-card px-4 py-3 text-[13px] font-mono-num text-[var(--accent)] border-[var(--accent-border)]">
           {message}
         </div>
       )}
@@ -118,91 +110,87 @@ const ProvidersView = () => {
           const Icon = p.icon;
 
           return (
-            <div
+            <section
               key={p.id}
-              className={`hud-panel p-6 space-y-4 border transition-all ${
-                isCurrentActive
-                  ? 'hud-panel-cyan bg-slate-900/90'
-                  : 'bg-black/40 hover:border-slate-700'
+              className={`surface-card p-6 flex flex-col justify-between gap-5 ${
+                isCurrentActive ? 'border-[var(--accent-border)]' : ''
               }`}
             >
-              {/* Header card info */}
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                      isOnline
-                        ? 'bg-[var(--cyan-primary)]/20 text-[var(--cyan-primary)] border border-[var(--border-cyan)]'
-                        : 'bg-slate-800 text-slate-500'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--text-secondary)]">
+                      <Icon size={18} strokeWidth={1.5} />
+                    </div>
+                    <div>
+                      <h2 className="text-[16px] font-medium text-[var(--text-primary)]">
+                        {p.name}
+                      </h2>
+                      <span className="text-[12px] text-[var(--text-muted)]">
+                        {p.type}
+                      </span>
+                    </div>
                   </div>
 
-                  <div>
-                    <h3 className="font-hud font-bold text-base text-white">{p.name}</h3>
-                    <span className="text-[11px] font-sub text-[var(--text-dim)]">{p.type}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-mono-num text-[var(--text-secondary)]">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{
+                        backgroundColor: isOnline ? 'var(--positive)' : 'var(--warning)'
+                      }}
+                    />
+                    {isOnline ? 'online' : 'disconnected'}
+                  </span>
+                </div>
+
+                <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed">
+                  {p.description}
+                </p>
+
+                <div className="text-[12px] font-mono-num p-3 rounded-lg bg-[var(--bg-deep)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  {status.message || p.setupNotes}
+                </div>
+
+                {p.id === 'ollama' && isOnline && status.models && status.models.length > 0 && (
+                  <div className="space-y-1.5">
+                    <label className="block text-[12px] text-[var(--text-secondary)]">
+                      Installed model
+                    </label>
+                    <select
+                      value={selectedModel}
+                      onChange={(e) => setSelectedModel(e.target.value)}
+                      className="field-input text-[13px]"
+                    >
+                      {status.models.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 text-xs font-mono font-bold">
-                  {isOnline ? (
-                    <span className="text-emerald-400 flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5" /> ONLINE
-                    </span>
-                  ) : (
-                    <span className="text-amber-400 flex items-center gap-1">
-                      <XCircle className="w-3.5 h-3.5" /> DISCONNECTED
-                    </span>
-                  )}
-                </div>
+                )}
               </div>
 
-              <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                {p.description}
-              </p>
-
-              {/* Message / setup note */}
-              <div className="text-[11px] p-2.5 rounded bg-black/60 border border-slate-800 space-y-1">
-                <p className="font-sub font-semibold text-slate-300">{status.message || p.setupNotes}</p>
-              </div>
-
-              {/* Local models list for Ollama */}
-              {p.id === 'ollama' && isOnline && status.models && status.models.length > 0 && (
-                <div className="space-y-1">
-                  <label className="text-xs font-sub text-[var(--text-muted)]">Installed Local Model:</label>
-                  <select
-                    value={selectedModel}
-                    onChange={(e) => setSelectedModel(e.target.value)}
-                    className="hud-input text-xs bg-slate-900 py-1.5"
-                  >
-                    {status.models.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              {/* Action button */}
-              <div className="pt-2 flex justify-between items-center">
+              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between">
                 {isCurrentActive ? (
-                  <span className="text-xs font-hud text-[var(--cyan-primary)] flex items-center gap-1">
-                    <Zap className="w-4 h-4 text-[var(--cyan-primary)] animate-pulse" />
-                    <span>ACTIVE SYSTEM ENGINE</span>
+                  <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--accent)]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                    Active engine
                   </span>
                 ) : (
                   <button
-                    onClick={() => handleSaveSettings(p.id, p.id === 'ollama' ? selectedModel : p.defaultModel)}
+                    type="button"
+                    onClick={() =>
+                      handleSaveSettings(p.id, p.id === 'ollama' ? selectedModel : p.defaultModel)
+                    }
                     disabled={isUpdating}
-                    className="hud-btn text-xs py-1.5 px-4"
+                    className="btn-primary"
                   >
-                    SELECT {p.id.toUpperCase()}
+                    Use {p.name}
                   </button>
                 )}
               </div>
-            </div>
+            </section>
           );
         })}
       </div>

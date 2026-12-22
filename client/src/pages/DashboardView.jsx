@@ -3,15 +3,8 @@ import {
   MessageSquare,
   Mic,
   CheckSquare,
-  FileText,
   Bell,
-  Brain,
-  Sparkles,
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-  Activity,
-  Plus
+  ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useAI } from '../context/AIContext';
@@ -22,6 +15,7 @@ const DashboardView = ({ setActiveTab, onStartChat }) => {
   const { activeProvider, providerStatuses } = useAI();
 
   const [tasks, setTasks] = useState([]);
+  const [notes, setNotes] = useState([]);
   const [reminders, setReminders] = useState([]);
   const [memories, setMemories] = useState([]);
   const [quickInput, setQuickInput] = useState('');
@@ -34,24 +28,19 @@ const DashboardView = ({ setActiveTab, onStartChat }) => {
 
   const loadDashboardData = async () => {
     try {
-      const [taskRes, remRes, memRes] = await Promise.all([
+      const [taskRes, noteRes, remRes, memRes] = await Promise.all([
         api.getTasks(),
+        api.getNotes(),
         api.getReminders(),
         api.getMemories()
       ]);
       setTasks(taskRes.tasks || []);
+      setNotes(noteRes.notes || []);
       setReminders(remRes.reminders || []);
       setMemories(memRes.memories || []);
     } catch (err) {
       console.warn('Dashboard data load error:', err.message);
     }
-  };
-
-  const getTimeGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Good Morning';
-    if (hour < 18) return 'Good Afternoon';
-    return 'Good Evening';
   };
 
   const handleQuickSubmit = (e) => {
@@ -61,268 +50,320 @@ const DashboardView = ({ setActiveTab, onStartChat }) => {
     setQuickInput('');
   };
 
+  const todayLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  const pendingTasks = tasks.filter((t) => !t.completed);
   const currentStatus = providerStatuses[activeProvider];
+  const isOnline = currentStatus?.available ?? false;
+
+  const stats = [
+    {
+      label: 'Pending tasks',
+      value: pendingTasks.length,
+      meta: `${tasks.length} total`,
+      tab: 'tasks'
+    },
+    {
+      label: 'Knowledge notes',
+      value: notes.length,
+      meta: 'Markdown',
+      tab: 'notes'
+    },
+    {
+      label: 'Reminders',
+      value: reminders.length,
+      meta: 'Scheduled',
+      tab: 'reminders'
+    },
+    {
+      label: 'Stored memories',
+      value: memories.length,
+      meta: 'Context active',
+      tab: 'memory'
+    }
+  ];
+
+  const getPriorityColor = (priority) => {
+    if (priority === 'high') return 'var(--negative)';
+    if (priority === 'medium') return 'var(--warning)';
+    return 'var(--positive)';
+  };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
-      {/* Hero Greeting Panel */}
-      <div className="hud-panel p-6 sm:p-8 relative overflow-hidden bg-gradient-to-r from-[var(--bg-secondary)] via-slate-900 to-[#0c1428] border border-[var(--border-cyan)]">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--cyan-primary)]/5 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <div className="flex items-center gap-2 text-[var(--cyan-primary)] font-sub text-xs uppercase tracking-widest font-bold mb-1">
-              <Activity className="w-4 h-4 animate-pulse" />
-              <span>JARVIS CORE SYSTEMS READY</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-hud font-extrabold text-white tracking-wide">
-              {getTimeGreeting()}, <span className="text-[var(--cyan-primary)]">{user?.name || 'Commander'}</span>
-            </h1>
-            <p className="text-[var(--text-muted)] text-sm sm:text-base mt-2 max-w-xl">
-              I am online and ready to assist with communications, tasks, note organization, and system automation.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setActiveTab('voice')}
-              className="hud-btn animate-pulse-glow"
-            >
-              <Mic className="w-5 h-5 text-[var(--cyan-primary)]" />
-              <span>LAUNCH VOICE MODE</span>
-            </button>
-          </div>
+    <div className="space-y-6 max-w-[1440px] mx-auto">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+            Overview
+          </h1>
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            {todayLabel}
+          </p>
         </div>
 
-        {/* Quick Query Bar */}
-        <form onSubmit={handleQuickSubmit} className="mt-6 relative">
-          <div className="relative flex items-center">
-            <input
-              type="text"
-              value={quickInput}
-              onChange={(e) => setQuickInput(e.target.value)}
-              placeholder="Ask JARVIS anything or state a task (e.g. 'Create task to study Java tomorrow')..."
-              className="hud-input pl-4 pr-32 py-3.5 text-sm sm:text-base rounded-xl border border-[var(--border-cyan)] bg-black/50 shadow-inner"
-            />
-            <button
-              type="submit"
-              className="absolute right-2 hud-btn py-2 px-4 text-xs font-hud uppercase"
-            >
-              <span>SEND</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </form>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('voice')}
+            className="btn-secondary"
+          >
+            <Mic size={16} strokeWidth={1.5} />
+            <span>Voice</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('chat')}
+            className="btn-primary"
+          >
+            <MessageSquare size={16} strokeWidth={1.5} />
+            <span>New chat</span>
+          </button>
+        </div>
       </div>
 
-      {/* Quick Action Buttons Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <button
-          onClick={() => setActiveTab('chat')}
-          className="hud-panel p-4 flex flex-col items-center text-center gap-2 hover:border-[var(--border-cyan)] group transition-all"
-        >
-          <div className="w-12 h-12 rounded-xl bg-[var(--cyan-primary)]/10 text-[var(--cyan-primary)] flex items-center justify-center group-hover:scale-110 transition-transform">
-            <MessageSquare className="w-6 h-6" />
-          </div>
-          <span className="font-sub font-bold text-sm text-white">NEW CHAT</span>
-          <span className="text-[11px] text-[var(--text-dim)]">Text Conversation</span>
+      {/* Quick Command Bar */}
+      <form onSubmit={handleQuickSubmit} className="surface-card p-3 flex items-center gap-3">
+        <input
+          type="text"
+          value={quickInput}
+          onChange={(e) => setQuickInput(e.target.value)}
+          placeholder="Ask JARVIS or enter a command"
+          className="field-input flex-1"
+        />
+        <button type="submit" className="btn-primary shrink-0">
+          <span>Send</span>
+          <ArrowRight size={16} strokeWidth={1.5} />
         </button>
+      </form>
 
-        <button
-          onClick={() => setActiveTab('tasks')}
-          className="hud-panel p-4 flex flex-col items-center text-center gap-2 hover:border-[var(--border-cyan)] group transition-all"
-        >
-          <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <CheckSquare className="w-6 h-6" />
-          </div>
-          <span className="font-sub font-bold text-sm text-white">CREATE TASK</span>
-          <span className="text-[11px] text-[var(--text-dim)]">Manage Agenda</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('notes')}
-          className="hud-panel p-4 flex flex-col items-center text-center gap-2 hover:border-[var(--border-cyan)] group transition-all"
-        >
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <FileText className="w-6 h-6" />
-          </div>
-          <span className="font-sub font-bold text-sm text-white">CREATE NOTE</span>
-          <span className="text-[11px] text-[var(--text-dim)]">Markdown Knowledge</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('reminders')}
-          className="hud-panel p-4 flex flex-col items-center text-center gap-2 hover:border-[var(--border-cyan)] group transition-all"
-        >
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Bell className="w-6 h-6" />
-          </div>
-          <span className="font-sub font-bold text-sm text-white">SET REMINDER</span>
-          <span className="text-[11px] text-[var(--text-dim)]">Schedule Alert</span>
-        </button>
+      {/* Compact Stat Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map((stat) => (
+          <button
+            key={stat.label}
+            type="button"
+            onClick={() => setActiveTab(stat.tab)}
+            className="surface-card p-5 text-left hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+          >
+            <div className="text-[13px] text-[var(--text-secondary)]">
+              {stat.label}
+            </div>
+            <div className="mt-2 flex items-baseline justify-between gap-2">
+              <span className="text-[28px] leading-none font-medium font-mono-num text-[var(--text-primary)]">
+                {stat.value}
+              </span>
+              <span className="text-[12px] text-[var(--text-muted)] font-mono-num">
+                {stat.meta}
+              </span>
+            </div>
+          </button>
+        ))}
       </div>
 
-      {/* Main Dashboard Overview Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (Tasks & Reminders) */}
+      {/* Asymmetric Main Grid (2 : 1) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        {/* Left 2 Columns: Tasks & Reminders */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Today's Tasks */}
-          <div className="hud-panel p-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-muted)]">
-              <h3 className="font-hud font-bold text-base text-white flex items-center gap-2">
-                <CheckSquare className="w-4 h-4 text-purple-400" />
-                <span>PENDING TASKS ({tasks.filter(t => !t.completed).length})</span>
-              </h3>
+          {/* Pending Tasks */}
+          <section className="surface-card p-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <div className="flex items-center gap-2">
+                <CheckSquare size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+                <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+                  Pending tasks
+                </h2>
+                <span className="text-[12px] font-mono-num text-[var(--text-muted)]">
+                  {pendingTasks.length}
+                </span>
+              </div>
               <button
+                type="button"
                 onClick={() => setActiveTab('tasks')}
-                className="text-xs font-sub text-[var(--cyan-primary)] hover:underline flex items-center gap-1"
+                className="btn-ghost text-[12px] text-[var(--text-secondary)]"
               >
-                <span>VIEW ALL</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>View all</span>
+                <ArrowRight size={14} strokeWidth={1.5} />
               </button>
             </div>
 
             <div className="mt-4 space-y-2">
-              {tasks.filter(t => !t.completed).length === 0 ? (
-                <div className="text-center py-6 text-[var(--text-dim)] text-xs font-sub">
-                  No pending tasks for today. You are all caught up!
+              {pendingTasks.length === 0 ? (
+                <div className="py-8 text-center text-[13px] text-[var(--text-muted)]">
+                  No pending tasks
                 </div>
               ) : (
-                tasks.filter(t => !t.completed).slice(0, 4).map((task) => (
-                  <div key={task.id || task._id} className="flex items-center justify-between p-3 rounded-lg bg-black/30 border border-slate-800">
-                    <div className="flex items-center gap-3">
-                      <span className={`w-2 h-2 rounded-full ${
-                        task.priority === 'high' ? 'bg-rose-500 shadow-[0_0_8px_#f43f5e]' : task.priority === 'medium' ? 'bg-amber-400' : 'bg-emerald-400'
-                      }`}></span>
-                      <div>
-                        <p className="text-sm text-white font-medium">{task.title}</p>
-                        {task.dueDate && <p className="text-xs text-[var(--text-dim)]">Due: {task.dueDate}</p>}
+                pendingTasks.slice(0, 5).map((task) => (
+                  <div
+                    key={task.id || task._id}
+                    className="surface-row px-4 py-3 flex items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: getPriorityColor(task.priority) }}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[14px] text-[var(--text-primary)] truncate">
+                          {task.title}
+                        </p>
+                        {task.dueDate && (
+                          <p className="text-[12px] text-[var(--text-muted)] mt-0.5">
+                            Due {task.dueDate}
+                          </p>
+                        )}
                       </div>
                     </div>
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded font-hud border border-slate-700 text-slate-400">
+                    <span className="text-[12px] font-mono-num text-[var(--text-secondary)] px-2 py-0.5 rounded-md bg-[var(--bg-deep)] border border-[var(--border-subtle)] shrink-0">
                       {task.priority}
                     </span>
                   </div>
                 ))
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Reminders overview */}
-          <div className="hud-panel p-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-muted)]">
-              <h3 className="font-hud font-bold text-base text-white flex items-center gap-2">
-                <Bell className="w-4 h-4 text-amber-400" />
-                <span>SCHEDULED REMINDERS ({reminders.length})</span>
-              </h3>
+          {/* Scheduled Reminders */}
+          <section className="surface-card p-5">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <div className="flex items-center gap-2">
+                <Bell size={16} strokeWidth={1.5} className="text-[var(--text-muted)]" />
+                <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+                  Scheduled reminders
+                </h2>
+                <span className="text-[12px] font-mono-num text-[var(--text-muted)]">
+                  {reminders.length}
+                </span>
+              </div>
               <button
+                type="button"
                 onClick={() => setActiveTab('reminders')}
-                className="text-xs font-sub text-[var(--cyan-primary)] hover:underline flex items-center gap-1"
+                className="btn-ghost text-[12px] text-[var(--text-secondary)]"
               >
-                <span>MANAGE</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Manage</span>
+                <ArrowRight size={14} strokeWidth={1.5} />
               </button>
             </div>
 
             <div className="mt-4 space-y-2">
               {reminders.length === 0 ? (
-                <div className="text-center py-6 text-[var(--text-dim)] text-xs font-sub">
-                  No active reminders configured.
+                <div className="py-8 text-center text-[13px] text-[var(--text-muted)]">
+                  No scheduled reminders
                 </div>
               ) : (
-                reminders.slice(0, 3).map((rem) => (
-                  <div key={rem.id || rem._id} className="flex items-center justify-between p-3 rounded-lg bg-black/30 border border-slate-800">
-                    <div className="flex items-center gap-3">
-                      <Bell className="w-4 h-4 text-amber-400 shrink-0" />
-                      <div>
-                        <p className="text-sm text-white font-medium">{rem.title}</p>
-                        <p className="text-xs text-[var(--text-dim)]">{rem.datetime}</p>
-                      </div>
+                reminders.slice(0, 4).map((rem) => (
+                  <div
+                    key={rem.id || rem._id}
+                    className="surface-row px-4 py-3 flex items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[14px] text-[var(--text-primary)] truncate">
+                        {rem.title}
+                      </p>
+                      <p className="text-[12px] font-mono-num text-[var(--text-muted)] mt-0.5">
+                        {rem.datetime}
+                      </p>
                     </div>
                     {rem.isRecurring && (
-                      <span className="text-[10px] font-sub text-cyan-400 px-2 py-0.5 rounded bg-cyan-950/50 border border-cyan-800">
-                        RECURRING
+                      <span className="text-[12px] font-mono-num text-[var(--accent)] px-2 py-0.5 rounded-md bg-[var(--accent-muted)] border border-[var(--accent-border)] shrink-0">
+                        {rem.recurrencePattern || 'recurring'}
                       </span>
                     )}
                   </div>
                 ))
               )}
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* Right Column (AI Status & Memory HUD) */}
+        {/* Right Column: Telemetry & Memory */}
         <div className="space-y-6">
-          {/* AI Provider Status Card */}
-          <div className="hud-panel p-5 border-[var(--border-cyan)]">
-            <h3 className="font-hud font-bold text-sm text-white uppercase tracking-wider pb-3 border-b border-[var(--border-muted)] flex items-center justify-between">
-              <span>AI PROVIDER TELEMETRY</span>
-              <Zap className="w-4 h-4 text-[var(--cyan-primary)]" />
-            </h3>
-
-            <div className="mt-4 space-y-3">
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-[var(--text-muted)] font-sub">Active Engine</span>
-                <span className="font-hud font-bold text-[var(--cyan-primary)]">{activeProvider.toUpperCase()}</span>
-              </div>
-
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-[var(--text-muted)] font-sub">Status</span>
-                <span className={`font-mono text-[11px] font-bold ${currentStatus?.available ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {currentStatus?.available ? '● ONLINE' : '○ FALLBACK / DISCONNECTED'}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center text-xs">
-                <span className="text-[var(--text-muted)] font-sub">Local Ollama</span>
-                <span className="text-slate-300 font-mono">
-                  {providerStatuses.ollama?.available ? 'Connected' : 'Unavailable'}
-                </span>
-              </div>
-
-              <div className="pt-2 border-t border-[var(--border-muted)]">
-                <button
-                  onClick={() => setActiveTab('providers')}
-                  className="w-full hud-btn-ghost text-xs py-1.5 justify-center"
-                >
-                  CONFIGURE PROVIDERS
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Long-term memory summary */}
-          <div className="hud-panel p-5">
-            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-muted)]">
-              <h3 className="font-hud font-bold text-sm text-white flex items-center gap-2">
-                <Brain className="w-4 h-4 text-cyan-400" />
-                <span>LONG-TERM MEMORY</span>
-              </h3>
-              <span className="text-xs font-mono font-bold text-[var(--cyan-primary)]">
-                {memories.length} ENTRIES
+          {/* AI Provider Telemetry */}
+          <section className="surface-card p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+                AI engine
+              </h2>
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-mono-num text-[var(--text-secondary)]">
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{
+                    backgroundColor: isOnline ? 'var(--positive)' : 'var(--warning)'
+                  }}
+                />
+                {isOnline ? 'online' : 'fallback'}
               </span>
             </div>
 
-            <p className="text-xs text-[var(--text-muted)] mt-3">
-              JARVIS actively incorporates your preferences, background facts, and saved context into responses.
-            </p>
-
-            <div className="mt-4 space-y-2">
-              {memories.slice(0, 3).map((mem) => (
-                <div key={mem.id || mem._id} className="text-xs p-2 rounded bg-black/40 border border-slate-800">
-                  <span className="font-bold text-[var(--cyan-primary)]">{mem.key}:</span>{' '}
-                  <span className="text-slate-300">{mem.value}</span>
-                </div>
-              ))}
+            <div className="space-y-3 text-[13px]">
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-secondary)]">Active provider</span>
+                <span className="font-mono-num text-[var(--text-primary)]">
+                  {activeProvider}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[var(--text-secondary)]">Local Ollama</span>
+                <span className="font-mono-num text-[var(--text-secondary)]">
+                  {providerStatuses.ollama?.available ? 'connected' : 'unavailable'}
+                </span>
+              </div>
             </div>
 
             <button
-              onClick={() => setActiveTab('memory')}
-              className="w-full mt-3 hud-btn-ghost text-xs py-1.5 justify-center"
+              type="button"
+              onClick={() => setActiveTab('providers')}
+              className="btn-secondary w-full"
             >
-              MANAGE MEMORIES
+              Configure providers
             </button>
-          </div>
+          </section>
+
+          {/* Long-Term Memory Summary */}
+          <section className="surface-card p-5 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <h2 className="text-[15px] font-medium text-[var(--text-primary)]">
+                Memory context
+              </h2>
+              <span className="text-[12px] font-mono-num text-[var(--text-muted)]">
+                {memories.length} entries
+              </span>
+            </div>
+
+            {memories.length === 0 ? (
+              <p className="text-[13px] text-[var(--text-muted)]">
+                Facts and preferences saved here are included in conversation context
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {memories.slice(0, 3).map((mem) => (
+                  <div
+                    key={mem.id || mem._id}
+                    className="surface-row px-3 py-2 text-[13px]"
+                  >
+                    <div className="font-medium text-[var(--text-primary)] truncate">
+                      {mem.key}
+                    </div>
+                    <div className="text-[12px] text-[var(--text-secondary)] truncate mt-0.5">
+                      {mem.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('memory')}
+              className="btn-secondary w-full"
+            >
+              Manage memory
+            </button>
+          </section>
         </div>
       </div>
     </div>

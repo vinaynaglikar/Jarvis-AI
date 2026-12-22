@@ -3,11 +3,7 @@ import {
   Brain,
   Plus,
   Trash2,
-  Search,
-  Key,
-  Shield,
-  Layers,
-  Sparkles
+  Search
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -16,7 +12,6 @@ const MemoryView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  // Modal form
   const [showModal, setShowModal] = useState(false);
   const [key, setKey] = useState('');
   const [value, setValue] = useState('');
@@ -60,7 +55,7 @@ const MemoryView = () => {
   };
 
   const handleClearAll = async () => {
-    if (window.confirm('Are you sure you want to clear all stored long-term memories?')) {
+    if (window.confirm('Clear all stored long-term memories?')) {
       try {
         await api.clearMemories();
         setMemories([]);
@@ -79,107 +74,120 @@ const MemoryView = () => {
   });
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-hud font-extrabold text-white flex items-center gap-3">
-            <Brain className="w-7 h-7 text-[var(--cyan-primary)]" />
-            <span>JARVIS LONG-TERM MEMORY ENGINE</span>
+          <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+            Memory
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Store facts, preferences, and personal details. Memory items are automatically injected into AI prompts.
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            Persistent facts and preferences injected into prompts
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           {memories.length > 0 && (
             <button
+              type="button"
               onClick={handleClearAll}
-              className="hud-btn-ghost text-xs py-2 px-3 text-rose-400 border-rose-500/30"
+              className="btn-secondary text-[var(--negative)]"
             >
-              CLEAR ALL
+              Clear all
             </button>
           )}
 
-          <button onClick={() => setShowModal(true)} className="hud-btn text-xs py-2 px-4">
-            <Plus className="w-4 h-4" />
-            <span>STORE MEMORY</span>
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="btn-primary"
+          >
+            <Plus size={16} strokeWidth={1.5} />
+            <span>Store memory</span>
           </button>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="hud-panel p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 absolute left-3 top-3 text-[var(--text-dim)]" />
+      <div className="surface-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1">
+          <Search
+            size={16}
+            strokeWidth={1.5}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+          />
           <input
             type="text"
-            placeholder="Search memories..."
+            placeholder="Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="hud-input pl-9 py-2 text-xs"
+            className="field-input pl-9 h-9 text-[13px]"
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <label className="text-xs font-sub text-[var(--text-muted)]">Category:</label>
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="hud-input py-1.5 px-3 text-xs bg-slate-900 w-40"
-          >
-            <option value="all">All Categories</option>
-            <option value="preference">Preferences</option>
-            <option value="fact">Facts</option>
-            <option value="work">Work & Projects</option>
-            <option value="personal">Personal</option>
-            <option value="general">General</option>
-          </select>
-        </div>
+        <select
+          aria-label="Filter by category"
+          value={selectedCategory}
+          onChange={(e) => setSelectedCategory(e.target.value)}
+          className="field-input h-9 py-0 px-3 text-[13px] sm:w-44"
+        >
+          <option value="all">All categories</option>
+          <option value="preference">Preferences</option>
+          <option value="fact">Facts</option>
+          <option value="work">Work & projects</option>
+          <option value="personal">Personal</option>
+          <option value="general">General</option>
+        </select>
       </div>
 
       {/* Memory Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredMemories.length === 0 ? (
-          <div className="col-span-full hud-panel p-12 text-center space-y-3">
-            <Brain className="w-12 h-12 text-slate-700 mx-auto" />
-            <p className="font-hud text-sm text-[var(--text-muted)]">NO STORED MEMORIES</p>
-            <p className="text-xs text-[var(--text-dim)] max-w-sm mx-auto">
-              You can say "Remember that my favorite language is Java" in chat, or add a memory above.
+          <div className="col-span-full surface-card p-12 text-center space-y-2">
+            <Brain size={24} strokeWidth={1.5} className="text-[var(--text-muted)] mx-auto" />
+            <p className="text-[14px] font-medium text-[var(--text-primary)]">
+              No stored memories
+            </p>
+            <p className="text-[13px] text-[var(--text-muted)] max-w-sm mx-auto">
+              Tell JARVIS to remember a preference in chat or store an entry above
             </p>
           </div>
         ) : (
           filteredMemories.map((mem) => {
             const memId = mem.id || mem._id;
             return (
-              <div key={memId} className="hud-panel p-4 flex flex-col justify-between space-y-3 bg-black/40">
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-hud uppercase px-2 py-0.5 rounded bg-[var(--cyan-primary)]/10 text-[var(--cyan-primary)] border border-[var(--border-cyan)]">
+              <div
+                key={memId}
+                className="surface-card p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] font-mono-num px-2 py-0.5 rounded-md bg-[var(--bg-raised)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                       {mem.category || 'general'}
                     </span>
 
                     <button
+                      type="button"
                       onClick={() => handleDelete(memId)}
-                      className="text-slate-500 hover:text-rose-400 p-1"
+                      className="btn-ghost h-7 w-7 px-0 text-[var(--text-muted)] hover:text-[var(--negative)]"
+                      title="Delete memory"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 size={14} strokeWidth={1.5} />
                     </button>
                   </div>
 
-                  <h4 className="font-hud font-semibold text-sm text-white flex items-center gap-1.5 pt-1">
-                    <Key className="w-3.5 h-3.5 text-[var(--cyan-primary)]" />
-                    <span>{mem.key}</span>
-                  </h4>
-
-                  <p className="text-xs text-slate-300 font-sub leading-relaxed pt-1 bg-slate-900/60 p-2.5 rounded border border-slate-800">
-                    "{mem.value}"
-                  </p>
+                  <div className="space-y-1.5">
+                    <h3 className="text-[14px] font-medium text-[var(--text-primary)]">
+                      {mem.key}
+                    </h3>
+                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed bg-[var(--bg-deep)] border border-[var(--border-subtle)] rounded-lg p-3">
+                      {mem.value}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="text-[10px] font-sub text-[var(--text-dim)] flex items-center justify-between border-t border-slate-800 pt-2">
-                  <span>Source: {mem.source || 'user_explicit'}</span>
+                <div className="text-[12px] font-mono-num text-[var(--text-muted)] pt-2 border-t border-[var(--border-subtle)]">
+                  Source: {mem.source || 'user_explicit'}
                 </div>
               </div>
             );
@@ -189,45 +197,53 @@ const MemoryView = () => {
 
       {/* Add Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="hud-panel w-full max-w-md p-6 space-y-4 border-[var(--border-cyan)]">
-            <h3 className="font-hud font-bold text-lg text-white">STORE LONG-TERM MEMORY</h3>
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+          <div className="surface-card w-full max-w-md p-6 space-y-5 border-[var(--border-strong)]">
+            <h2 className="text-[18px] font-medium text-[var(--text-primary)]">
+              Store memory
+            </h2>
 
             <form onSubmit={handleAddMemory} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Memory Key / Topic *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Key
+                </label>
                 <input
                   type="text"
                   required
                   value={key}
                   onChange={(e) => setKey(e.target.value)}
-                  placeholder="e.g. Favorite Programming Language"
-                  className="hud-input text-sm"
+                  placeholder="Primary editor"
+                  className="field-input"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Memory Content / Value *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Value
+                </label>
                 <textarea
                   rows="3"
                   required
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  placeholder="e.g. Java and Spring Boot framework"
-                  className="hud-input text-sm"
-                ></textarea>
+                  placeholder="VS Code with dark theme"
+                  className="field-input"
+                />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Category</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Category
+                </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="hud-input text-xs bg-slate-900"
+                  className="field-input text-[13px]"
                 >
                   <option value="preference">Preference</option>
                   <option value="fact">Fact</option>
-                  <option value="work">Work & Projects</option>
+                  <option value="work">Work & projects</option>
                   <option value="personal">Personal</option>
                   <option value="general">General</option>
                 </select>
@@ -237,12 +253,12 @@ const MemoryView = () => {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="hud-btn-ghost text-xs py-2 px-4"
+                  className="btn-secondary"
                 >
-                  CANCEL
+                  Cancel
                 </button>
-                <button type="submit" className="hud-btn text-xs py-2 px-4">
-                  SAVE MEMORY
+                <button type="submit" className="btn-primary">
+                  Save memory
                 </button>
               </div>
             </form>

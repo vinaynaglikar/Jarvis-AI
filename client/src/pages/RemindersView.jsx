@@ -5,7 +5,6 @@ import {
   Trash2,
   Clock,
   Repeat,
-  CheckCircle,
   AlertTriangle
 } from 'lucide-react';
 import { api } from '../services/api';
@@ -16,12 +15,11 @@ const RemindersView = () => {
     'Notification' in window ? Notification.permission : 'unsupported'
   );
 
-  // Modal state
   const [showModal, setShowModal] = useState(false);
   const [title, setTitle] = useState('');
   const [datetime, setDatetime] = useState('');
   const [isRecurring, setIsRecurring] = useState(false);
-  const [recurrencePattern, setRecurrencePattern] = useState('none');
+  const [recurrencePattern, setRecurrencePattern] = useState('daily');
 
   useEffect(() => {
     loadReminders();
@@ -61,10 +59,9 @@ const RemindersView = () => {
       setShowModal(false);
       loadReminders();
 
-      // Trigger test browser notification if permitted
       if (notificationPermission === 'granted') {
-        new Notification('JARVIS Reminder Created', {
-          body: `Reminder set: "${title}" at ${datetime}`,
+        new Notification('JARVIS Reminder', {
+          body: `${title} at ${datetime}`,
           icon: '/jarvis-icon.svg'
         });
       }
@@ -83,54 +80,60 @@ const RemindersView = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-hud font-extrabold text-white flex items-center gap-3">
-            <Bell className="w-7 h-7 text-amber-400" />
-            <span>JARVIS SYSTEM REMINDERS</span>
+          <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+            Reminders
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Set time-sensitive notifications and recurring alerts.
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            Scheduled alerts and recurring reminders
           </p>
         </div>
 
-        <button onClick={() => setShowModal(true)} className="hud-btn text-xs py-2 px-4">
-          <Plus className="w-4 h-4" />
-          <span>SET REMINDER</span>
+        <button
+          type="button"
+          onClick={() => setShowModal(true)}
+          className="btn-primary self-start sm:self-auto"
+        >
+          <Plus size={16} strokeWidth={1.5} />
+          <span>Set reminder</span>
         </button>
       </div>
 
-      {/* Browser Notification Permission Alert Box */}
+      {/* Browser Notification Permission */}
       {notificationPermission !== 'granted' && (
-        <div className="hud-panel p-4 flex items-center justify-between border-amber-500/40 bg-amber-950/20 text-amber-300 text-xs">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-[13px] text-[var(--text-secondary)]">
+            <AlertTriangle size={16} strokeWidth={1.5} className="text-[var(--warning)] shrink-0" />
             <span>
-              Browser notifications are currently {notificationPermission}. Enable notifications to receive pop-up alerts from JARVIS.
+              Browser notifications are {notificationPermission}
             </span>
           </div>
 
           {notificationPermission !== 'unsupported' && (
             <button
+              type="button"
               onClick={requestBrowserPermission}
-              className="hud-btn text-[11px] py-1 px-3 bg-amber-500/20 border-amber-500 text-amber-300"
+              className="btn-secondary h-8 px-3 text-[12px] shrink-0"
             >
-              ENABLE NOTIFICATIONS
+              Enable notifications
             </button>
           )}
         </div>
       )}
 
       {/* Reminders List */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         {reminders.length === 0 ? (
-          <div className="hud-panel p-12 text-center space-y-3">
-            <Bell className="w-12 h-12 text-slate-700 mx-auto" />
-            <p className="font-hud text-sm text-[var(--text-muted)]">NO SCHEDULED REMINDERS</p>
-            <p className="text-xs text-[var(--text-dim)]">
-              Ask JARVIS "Remind me at 8 PM to study Java" or create one above.
+          <div className="surface-card p-12 text-center space-y-2">
+            <Bell size={24} strokeWidth={1.5} className="text-[var(--text-muted)] mx-auto" />
+            <p className="text-[14px] font-medium text-[var(--text-primary)]">
+              No scheduled reminders
+            </p>
+            <p className="text-[13px] text-[var(--text-muted)]">
+              Set a reminder above or ask JARVIS in chat
             </p>
           </div>
         ) : (
@@ -139,24 +142,26 @@ const RemindersView = () => {
             return (
               <div
                 key={remId}
-                className="hud-panel p-4 flex items-center justify-between gap-4 bg-black/40"
+                className="surface-card px-4 py-3 flex items-center justify-between gap-4"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
-                    <Bell className="w-5 h-5" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-subtle)] text-[var(--text-secondary)] flex items-center justify-center shrink-0">
+                    <Bell size={16} strokeWidth={1.5} />
                   </div>
 
-                  <div>
-                    <h4 className="font-semibold text-sm text-white">{rem.title}</h4>
-                    <div className="flex items-center gap-3 text-xs text-[var(--text-dim)] font-sub mt-0.5">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-amber-400" />
+                  <div className="min-w-0">
+                    <h3 className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+                      {rem.title}
+                    </h3>
+                    <div className="flex items-center gap-3 text-[12px] text-[var(--text-muted)] mt-0.5">
+                      <span className="inline-flex items-center gap-1.5 font-mono-num">
+                        <Clock size={14} strokeWidth={1.5} />
                         <span>{rem.datetime}</span>
                       </span>
                       {rem.isRecurring && (
-                        <span className="flex items-center gap-1 text-cyan-400">
-                          <Repeat className="w-3 h-3" />
-                          <span className="uppercase">{rem.recurrencePattern}</span>
+                        <span className="inline-flex items-center gap-1 text-[var(--accent)] font-mono-num">
+                          <Repeat size={14} strokeWidth={1.5} />
+                          <span>{rem.recurrencePattern}</span>
                         </span>
                       )}
                     </div>
@@ -164,10 +169,12 @@ const RemindersView = () => {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => handleDelete(remId)}
-                  className="text-slate-500 hover:text-rose-400 p-2 rounded transition-colors"
+                  className="btn-ghost h-8 w-8 px-0 text-[var(--text-muted)] hover:text-[var(--negative)] shrink-0"
+                  title="Delete reminder"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 size={16} strokeWidth={1.5} />
                 </button>
               </div>
             );
@@ -177,55 +184,63 @@ const RemindersView = () => {
 
       {/* Create Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="hud-panel w-full max-w-md p-6 space-y-4 border-[var(--border-cyan)]">
-            <h3 className="font-hud font-bold text-lg text-white">SET NEW REMINDER</h3>
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+          <div className="surface-card w-full max-w-md p-6 space-y-5 border-[var(--border-strong)]">
+            <h2 className="text-[18px] font-medium text-[var(--text-primary)]">
+              Set reminder
+            </h2>
 
             <form onSubmit={handleCreateReminder} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Reminder Title *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Title
+                </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Study Java Collections"
-                  className="hud-input text-sm"
+                  placeholder="Weekly team sync"
+                  className="field-input"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Date & Time *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Date & time
+                </label>
                 <input
                   type="text"
                   required
                   value={datetime}
                   onChange={(e) => setDatetime(e.target.value)}
-                  placeholder="e.g. Today at 8:00 PM or 2026-09-30 20:00"
-                  className="hud-input text-sm"
+                  placeholder="2026-12-23 09:00"
+                  className="field-input"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex items-center gap-2 pt-1">
                 <input
                   type="checkbox"
                   id="recurringCheck"
                   checked={isRecurring}
                   onChange={(e) => setIsRecurring(e.target.checked)}
-                  className="accent-[var(--cyan-primary)]"
+                  className="accent-[var(--accent)]"
                 />
-                <label htmlFor="recurringCheck" className="text-xs font-sub text-white">
-                  Recurring Reminder
+                <label htmlFor="recurringCheck" className="text-[13px] text-[var(--text-primary)]">
+                  Recurring reminder
                 </label>
               </div>
 
               {isRecurring && (
-                <div className="space-y-1">
-                  <label className="text-xs font-sub text-[var(--text-muted)]">Pattern</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] text-[var(--text-secondary)]">
+                    Repeat
+                  </label>
                   <select
                     value={recurrencePattern}
                     onChange={(e) => setRecurrencePattern(e.target.value)}
-                    className="hud-input text-xs bg-slate-900"
+                    className="field-input text-[13px]"
                   >
                     <option value="daily">Daily</option>
                     <option value="weekly">Weekly</option>
@@ -237,12 +252,12 @@ const RemindersView = () => {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="hud-btn-ghost text-xs py-2 px-4"
+                  className="btn-secondary"
                 >
-                  CANCEL
+                  Cancel
                 </button>
-                <button type="submit" className="hud-btn text-xs py-2 px-4">
-                  SAVE REMINDER
+                <button type="submit" className="btn-primary">
+                  Save reminder
                 </button>
               </div>
             </form>

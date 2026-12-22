@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-  FileText,
   Plus,
   Trash2,
-  Pin,
-  Tag,
   Search,
   BookOpen,
   Edit2
@@ -17,7 +14,6 @@ const NotesView = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedNote, setSelectedNote] = useState(null);
 
-  // Modal form
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
@@ -124,78 +120,90 @@ const NotesView = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 max-w-[1440px] mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-hud font-extrabold text-white flex items-center gap-3">
-            <FileText className="w-7 h-7 text-emerald-400" />
-            <span>JARVIS KNOWLEDGE NOTES</span>
+          <h1 className="text-[28px] leading-[1.15] font-medium text-[var(--text-primary)] tracking-[-0.01em]">
+            Notes
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Store markdown documentation. JARVIS references these notes as contextual intelligence!
+          <p className="text-[13px] text-[var(--text-secondary)] mt-1">
+            Markdown knowledge base referenced by JARVIS
           </p>
         </div>
 
-        <button onClick={handleOpenAdd} className="hud-btn text-xs py-2 px-4">
-          <Plus className="w-4 h-4" />
-          <span>NEW NOTE</span>
+        <button
+          type="button"
+          onClick={handleOpenAdd}
+          className="btn-primary self-start sm:self-auto"
+        >
+          <Plus size={16} strokeWidth={1.5} />
+          <span>New note</span>
         </button>
       </div>
 
-      {/* Main split grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[600px]">
-        {/* Left Column (Notes List & Search) */}
-        <div className="hud-panel p-4 flex flex-col h-full">
-          <div className="relative mb-3">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[var(--text-dim)]" />
+      {/* Responsive Split Reader sized cleanly for laptop viewports */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:h-[calc(100vh-196px)] md:min-h-[420px]">
+        {/* Left List */}
+        <section className="surface-card p-4 flex flex-col min-h-[280px] md:h-full overflow-hidden">
+          <div className="relative mb-3 shrink-0">
+            <Search
+              size={16}
+              strokeWidth={1.5}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+            />
             <input
               type="text"
-              placeholder="Search notes..."
+              placeholder="Search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="hud-input pl-8 py-2 text-xs"
+              className="field-input pl-9 h-9 text-[13px]"
             />
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-2 pr-1">
             {filteredNotes.length === 0 ? (
-              <div className="text-center py-10 text-xs text-[var(--text-dim)] font-sub">
-                No notes found.
+              <div className="py-10 text-center text-[13px] text-[var(--text-muted)]">
+                No notes found
               </div>
             ) : (
               filteredNotes.map((note) => {
                 const noteId = note.id || note._id;
-                const isSelected = selectedNote && (selectedNote.id || selectedNote._id) === noteId;
+                const isSelected =
+                  selectedNote && (selectedNote.id || selectedNote._id) === noteId;
 
                 return (
                   <div
                     key={noteId}
                     onClick={() => setSelectedNote(note)}
-                    className={`group p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                    className={`group p-3 rounded-lg border cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-[var(--cyan-primary)]/15 border-[var(--border-cyan)] text-white'
-                        : 'bg-black/30 border-slate-800 text-slate-300 hover:border-slate-700'
+                        ? 'bg-[var(--bg-raised)] border-[var(--accent-border)] text-[var(--text-primary)]'
+                        : 'bg-[var(--bg-deep)]/50 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between font-bold font-sub text-sm mb-1">
-                      <span className="truncate pr-2">{note.title}</span>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+                        {note.title}
+                      </span>
                       <button
+                        type="button"
                         onClick={(e) => handleDeleteNote(noteId, e)}
-                        className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 p-1"
+                        className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--negative)] p-1 rounded transition-opacity"
+                        title="Delete note"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 size={14} strokeWidth={1.5} />
                       </button>
                     </div>
 
-                    <p className="text-[11px] text-[var(--text-dim)] line-clamp-2">
+                    <p className="text-[12px] text-[var(--text-muted)] line-clamp-2">
                       {note.content}
                     </p>
 
-                    <div className="mt-2 flex items-center justify-between text-[10px] text-emerald-400 font-sub">
+                    <div className="mt-2 flex items-center justify-between text-[12px] font-mono-num text-[var(--text-muted)]">
                       <span>{note.category || 'General'}</span>
                       {note.tags && note.tags.length > 0 && (
-                        <span className="text-slate-500">#{note.tags[0]}</span>
+                        <span>#{note.tags[0]}</span>
                       )}
                     </div>
                   </div>
@@ -203,28 +211,39 @@ const NotesView = () => {
               })
             )}
           </div>
-        </div>
+        </section>
 
-        {/* Right Column (Note Content Preview) */}
-        <div className="md:col-span-2 hud-panel p-6 flex flex-col h-full overflow-hidden">
+        {/* Right Markdown Reader */}
+        <section className="md:col-span-2 surface-card p-6 flex flex-col min-h-[360px] md:h-full overflow-hidden">
           {selectedNote ? (
-            <div className="flex flex-col h-full space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--border-muted)]">
-                <div>
-                  <h2 className="text-xl font-hud font-bold text-white">{selectedNote.title}</h2>
-                  <span className="text-xs font-sub text-[var(--cyan-primary)]">{selectedNote.category}</span>
+            <div className="flex flex-col h-full min-h-0 space-y-4">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border-subtle)] shrink-0">
+                <div className="min-w-0">
+                  <h2 className="text-[20px] font-medium text-[var(--text-primary)] truncate">
+                    {selectedNote.title}
+                  </h2>
+                  <div className="flex items-center gap-2 mt-1 text-[12px] font-mono-num text-[var(--text-muted)]">
+                    <span>{selectedNote.category || 'General'}</span>
+                    {Array.isArray(selectedNote.tags) && selectedNote.tags.length > 0 && (
+                      <>
+                        <span>·</span>
+                        <span>{selectedNote.tags.map((t) => `#${t}`).join(' ')}</span>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => handleOpenEdit(selectedNote)}
-                  className="hud-btn-ghost text-xs py-1.5 px-3 flex items-center gap-1.5"
+                  className="btn-secondary h-8 px-3 text-[12px] shrink-0"
                 >
-                  <Edit2 className="w-3.5 h-3.5" />
-                  <span>EDIT NOTE</span>
+                  <Edit2 size={14} strokeWidth={1.5} />
+                  <span>Edit</span>
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto pr-2">
+              <div className="flex-1 min-h-0 overflow-y-auto pr-2">
                 <div
                   className="markdown-body"
                   dangerouslySetInnerHTML={renderMarkdown(selectedNote.content)}
@@ -232,81 +251,89 @@ const NotesView = () => {
               </div>
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[var(--text-dim)] space-y-2">
-              <BookOpen className="w-12 h-12 text-slate-700" />
-              <p className="font-hud text-sm">SELECT A NOTE TO VIEW</p>
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[var(--text-muted)] space-y-2">
+              <BookOpen size={24} strokeWidth={1.5} />
+              <p className="text-[14px]">Select a note to read</p>
             </div>
           )}
-        </div>
+        </section>
       </div>
 
       {/* Add / Edit Note Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="hud-panel w-full max-w-lg p-6 space-y-4 border-[var(--border-cyan)]">
-            <h3 className="font-hud font-bold text-lg text-white">
-              {editingId ? 'EDIT KNOWLEDGE NOTE' : 'CREATE KNOWLEDGE NOTE'}
-            </h3>
+        <div className="fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+          <div className="surface-card w-full max-w-lg p-6 space-y-5 border-[var(--border-strong)]">
+            <h2 className="text-[18px] font-medium text-[var(--text-primary)]">
+              {editingId ? 'Edit note' : 'New note'}
+            </h2>
 
             <form onSubmit={handleSaveNote} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Title *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Title
+                </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Spring Boot Architecture"
-                  className="hud-input text-sm"
+                  placeholder="Architecture notes"
+                  className="field-input"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-sub text-[var(--text-muted)]">Category</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] text-[var(--text-secondary)]">
+                    Category
+                  </label>
                   <input
                     type="text"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    placeholder="General, Coding, Personal"
-                    className="hud-input text-xs"
+                    placeholder="General"
+                    className="field-input text-[13px]"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-xs font-sub text-[var(--text-muted)]">Tags (comma separated)</label>
+                <div className="space-y-1.5">
+                  <label className="block text-[13px] text-[var(--text-secondary)]">
+                    Tags
+                  </label>
                   <input
                     type="text"
                     value={tags}
                     onChange={(e) => setTags(e.target.value)}
-                    placeholder="java, spring, setup"
-                    className="hud-input text-xs"
+                    placeholder="api, setup, notes"
+                    className="field-input text-[13px]"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-sub text-[var(--text-muted)]">Markdown Content *</label>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] text-[var(--text-secondary)]">
+                  Markdown content
+                </label>
                 <textarea
                   rows="8"
                   required
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  placeholder="Enter markdown notes here..."
-                  className="hud-input text-xs font-mono"
-                ></textarea>
+                  placeholder="Write markdown notes"
+                  className="field-input text-[13px] font-mono-num"
+                />
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="hud-btn-ghost text-xs py-2 px-4"
+                  className="btn-secondary"
                 >
-                  CANCEL
+                  Cancel
                 </button>
-                <button type="submit" className="hud-btn text-xs py-2 px-4">
-                  SAVE NOTE
+                <button type="submit" className="btn-primary">
+                  Save note
                 </button>
               </div>
             </form>

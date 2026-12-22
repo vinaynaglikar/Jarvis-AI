@@ -11,18 +11,15 @@ import {
   Volume2,
   Bot,
   User,
-  Zap,
-  Square,
+  Terminal,
   MessageSquare,
   Search
 } from 'lucide-react';
 import { marked } from 'marked';
-import { useAuth } from '../context/AuthContext';
 import { useAI } from '../context/AIContext';
 import { api } from '../services/api';
 
 const ChatView = ({ initialPrompt }) => {
-  const { user } = useAuth();
   const {
     activeProvider,
     activeModel,
@@ -98,7 +95,7 @@ const ChatView = ({ initialPrompt }) => {
 
   const handleNewConversation = async (promptText = '') => {
     try {
-      const data = await api.createConversation('New Conversation');
+      const data = await api.createConversation('New conversation');
       const newConv = data.conversation;
       setConversations([newConv, ...conversations]);
       setActiveConvId(newConv.id || newConv._id);
@@ -118,7 +115,6 @@ const ChatView = ({ initialPrompt }) => {
     setInput('');
     setIsGenerating(true);
 
-    // Optimistic user message append
     const tempUserMsg = {
       id: 'temp-' + Date.now(),
       role: 'user',
@@ -140,7 +136,6 @@ const ChatView = ({ initialPrompt }) => {
         setActiveConvId(data.conversationId);
       }
 
-      // Append assistant response
       setMessages((prev) => [
         ...prev.filter((m) => !m.id?.startsWith('temp-')),
         data.userMessage,
@@ -156,7 +151,7 @@ const ChatView = ({ initialPrompt }) => {
       const errorMsg = {
         id: 'err-' + Date.now(),
         role: 'assistant',
-        content: `**JARVIS Error**: ${err.message}`,
+        content: `**Error**: ${err.message}`,
         createdAt: new Date().toISOString()
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -205,35 +200,42 @@ const ChatView = ({ initialPrompt }) => {
     (c.title || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const activeTitle =
+    conversations.find((c) => (c.id || c._id) === activeConvId)?.title ||
+    'New conversation';
+
   return (
-    <div className="flex h-[calc(100vh-6rem)] gap-4">
+    <div className="flex flex-1 min-h-0 gap-4 max-w-[1440px] w-full mx-auto">
       {/* Conversations Drawer */}
-      <div className="w-72 hud-panel flex flex-col p-3 shrink-0 hidden lg:flex">
+      <aside className="w-64 surface-card hidden lg:flex flex-col p-3 shrink-0 min-h-0">
         <button
+          type="button"
           onClick={() => handleNewConversation('')}
-          className="hud-btn w-full justify-center mb-3 text-xs"
+          className="btn-primary w-full mb-3"
         >
-          <Plus className="w-4 h-4" />
-          <span>NEW CONVERSATION</span>
+          <Plus size={16} strokeWidth={1.5} />
+          <span>New conversation</span>
         </button>
 
-        {/* Search */}
         <div className="relative mb-3">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-3 text-[var(--text-dim)]" />
+          <Search
+            size={16}
+            strokeWidth={1.5}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+          />
           <input
             type="text"
-            placeholder="Search history..."
+            placeholder="Search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="hud-input pl-8 py-1.5 text-xs"
+            className="field-input pl-9 py-1.5 text-[13px]"
           />
         </div>
 
-        {/* History List */}
         <div className="flex-1 overflow-y-auto space-y-1 pr-1">
           {filteredConvs.length === 0 ? (
-            <div className="text-center py-6 text-xs text-[var(--text-dim)] font-sub">
-              No conversations found.
+            <div className="py-8 text-center text-[12px] text-[var(--text-muted)]">
+              No conversations
             </div>
           ) : (
             filteredConvs.map((conv) => {
@@ -243,62 +245,90 @@ const ChatView = ({ initialPrompt }) => {
                 <div
                   key={cId}
                   onClick={() => setActiveConvId(cId)}
-                  className={`group flex items-center justify-between p-2.5 rounded-lg text-xs font-sub cursor-pointer transition-all ${
+                  className={`group h-9 px-3 rounded-lg flex items-center justify-between text-[13px] cursor-pointer transition-colors ${
                     isActive
-                      ? 'bg-[var(--cyan-primary)]/15 text-[var(--cyan-primary)] border border-[var(--border-cyan)] font-semibold'
-                      : 'text-slate-300 hover:bg-slate-800/60'
+                      ? 'bg-[var(--bg-raised)] text-[var(--text-primary)] font-medium border border-[var(--border-subtle)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-raised)]/60 hover:text-[var(--text-primary)] border border-transparent'
                   }`}
                 >
-                  <div className="flex items-center gap-2 truncate pr-2">
-                    <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{conv.title || 'Untitled Chat'}</span>
+                  <div className="flex items-center gap-2 min-w-0 pr-2">
+                    <MessageSquare
+                      size={16}
+                      strokeWidth={1.5}
+                      className={`shrink-0 ${
+                        isActive ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                      }`}
+                    />
+                    <span className="truncate">{conv.title || 'Untitled'}</span>
                   </div>
                   <button
+                    type="button"
                     onClick={(e) => handleDeleteConversation(cId, e)}
-                    title="Delete Conversation"
-                    className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-rose-400 p-1 rounded transition-opacity"
+                    title="Delete conversation"
+                    className="opacity-0 group-hover:opacity-100 text-[var(--text-muted)] hover:text-[var(--negative)] p-1 rounded transition-opacity"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 size={14} strokeWidth={1.5} />
                   </button>
                 </div>
               );
             })
           )}
         </div>
-      </div>
+      </aside>
 
-      {/* Main Chat Area */}
-      <div className="flex-1 hud-panel flex flex-col overflow-hidden relative">
-        {/* Chat Top HUD Bar */}
-        <div className="h-12 border-b border-[var(--border-muted)] px-4 flex items-center justify-between bg-black/30">
-          <div className="flex items-center gap-2 text-xs font-hud text-[var(--cyan-primary)]">
-            <Bot className="w-4 h-4" />
-            <span>SESSION DIRECTIVE</span>
-            <span className="text-[var(--text-dim)]">•</span>
-            <span className="text-white font-sub">
-              {conversations.find((c) => (c.id || c._id) === activeConvId)?.title || 'Active Session'}
+      {/* Main Chat Pane */}
+      <section className="flex-1 min-w-0 min-h-0 surface-card flex flex-col overflow-hidden">
+        {/* Header Bar */}
+        <div className="h-12 shrink-0 border-b border-[var(--border-subtle)] px-4 flex items-center justify-between gap-3 bg-[var(--bg-deep)]/50">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-[14px] font-medium text-[var(--text-primary)] truncate">
+              {activeTitle}
             </span>
+
+            {conversations.length > 0 && (
+              <select
+                aria-label="Switch conversation"
+                value={activeConvId || ''}
+                onChange={(e) => setActiveConvId(e.target.value)}
+                className="lg:hidden field-input py-1 px-2 text-[12px] w-40"
+              >
+                {conversations.map((c) => (
+                  <option key={c.id || c._id} value={c.id || c._id}>
+                    {c.title || 'Untitled'}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-[var(--text-dim)] font-sub hidden sm:inline">ENGINE:</span>
-            <span className="font-mono text-[var(--cyan-primary)] text-[11px]">
-              {activeProvider.toUpperCase()} / {activeModel}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleNewConversation('')}
+              className="lg:hidden btn-secondary h-8 px-2.5 text-[12px]"
+            >
+              <Plus size={14} strokeWidth={1.5} />
+              <span>New</span>
+            </button>
+            <span className="text-[12px] font-mono-num text-[var(--text-secondary)]">
+              {activeProvider} · {activeModel}
             </span>
           </div>
         </div>
 
-        {/* Message Log */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+        {/* Message Stream */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 space-y-6">
           {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">
-              <div className="w-16 h-16 rounded-full border border-[var(--cyan-primary)] bg-[var(--cyan-primary)]/10 flex items-center justify-center animate-pulse-glow">
-                <Bot className="w-8 h-8 text-[var(--cyan-primary)]" />
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+              <div className="w-10 h-10 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-secondary)]">
+                <Bot size={18} strokeWidth={1.5} />
               </div>
-              <div>
-                <h3 className="font-hud font-bold text-lg text-white">JARVIS AI DIRECTORY ACTIVE</h3>
-                <p className="text-xs text-[var(--text-muted)] max-w-md mt-1">
-                  Ask questions, manage agenda tasks, request web information, or store memories. I am at your service.
+              <div className="space-y-1">
+                <h2 className="text-[16px] font-medium text-[var(--text-primary)]">
+                  Start a conversation
+                </h2>
+                <p className="text-[13px] text-[var(--text-secondary)] max-w-md">
+                  Ask a question, create tasks or notes, set reminders, or save facts to memory
                 </p>
               </div>
             </div>
@@ -310,30 +340,28 @@ const ChatView = ({ initialPrompt }) => {
               return (
                 <div
                   key={mId}
-                  className={`flex items-start gap-3 max-w-4xl ${isUser ? 'ml-auto flex-row-reverse' : ''}`}
+                  className={`flex items-start gap-3 max-w-3xl ${
+                    isUser ? 'ml-auto flex-row-reverse' : ''
+                  }`}
                 >
-                  {/* Avatar */}
-                  <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                      isUser
-                        ? 'bg-purple-600/30 text-purple-300 border border-purple-500/50'
-                        : 'bg-[var(--cyan-primary)]/20 text-[var(--cyan-primary)] border border-[var(--border-cyan)]'
-                    }`}
-                  >
-                    {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--text-secondary)]">
+                    {isUser ? (
+                      <User size={16} strokeWidth={1.5} />
+                    ) : (
+                      <Bot size={16} strokeWidth={1.5} className="text-[var(--accent)]" />
+                    )}
                   </div>
 
-                  {/* Message Bubble */}
-                  <div className={`space-y-2 max-w-[85%] ${isUser ? 'text-right' : 'text-left'}`}>
+                  <div className={`space-y-1.5 max-w-[85%] min-w-0 ${isUser ? 'text-right' : 'text-left'}`}>
                     <div
-                      className={`p-4 rounded-xl text-sm ${
+                      className={`px-4 py-3 rounded-xl text-[14px] ${
                         isUser
-                          ? 'bg-gradient-to-r from-purple-950/80 to-slate-900 border border-purple-500/30 text-white shadow-lg'
-                          : 'bg-slate-900/90 border border-slate-800 text-slate-200 shadow-md'
+                          ? 'bg-[var(--bg-raised)] border border-[var(--border-strong)] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-deep)]/60 border border-[var(--border-subtle)] text-[var(--text-primary)]'
                       }`}
                     >
                       {isUser ? (
-                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                        <p className="whitespace-pre-wrap text-left">{msg.content}</p>
                       ) : (
                         <div
                           className="markdown-body"
@@ -341,36 +369,40 @@ const ChatView = ({ initialPrompt }) => {
                         />
                       )}
 
-                      {/* Tool Calls output badge */}
                       {msg.toolCalls && msg.toolCalls.length > 0 && (
-                        <div className="mt-3 pt-2 border-t border-slate-800 text-[11px] font-sub text-[var(--cyan-primary)] space-y-1">
+                        <div className="mt-3 pt-2 border-t border-[var(--border-subtle)] text-[12px] font-mono-num text-[var(--text-secondary)] space-y-1">
                           {msg.toolCalls.map((tc, tIdx) => (
-                            <div key={tIdx} className="flex items-center gap-1.5">
-                              <Zap className="w-3 h-3 text-[var(--cyan-primary)]" />
-                              <span>Action Executed: {tc.tool}</span>
+                            <div key={tIdx} className="flex items-center gap-2">
+                              <Terminal size={14} strokeWidth={1.5} className="text-[var(--accent)]" />
+                              <span>Tool: {tc.tool}</span>
                             </div>
                           ))}
                         </div>
                       )}
                     </div>
 
-                    {/* Action icons for assistant */}
                     {!isUser && (
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-dim)] font-sub px-1">
+                      <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)] px-1">
                         <button
+                          type="button"
                           onClick={() => copyToClipboard(msg.content, mId)}
-                          className="hover:text-[var(--cyan-primary)] flex items-center gap-1 transition-colors"
+                          className="btn-ghost h-7 px-2 text-[12px]"
                         >
-                          {copiedId === mId ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                          <span>{copiedId === mId ? 'COPIED' : 'COPY'}</span>
+                          {copiedId === mId ? (
+                            <Check size={14} strokeWidth={1.5} className="text-[var(--positive)]" />
+                          ) : (
+                            <Copy size={14} strokeWidth={1.5} />
+                          )}
+                          <span>{copiedId === mId ? 'Copied' : 'Copy'}</span>
                         </button>
 
                         <button
+                          type="button"
                           onClick={() => speakText(msg.content)}
-                          className="hover:text-[var(--cyan-primary)] flex items-center gap-1 transition-colors"
+                          className="btn-ghost h-7 px-2 text-[12px]"
                         >
-                          <Volume2 className="w-3 h-3" />
-                          <span>SPEAK</span>
+                          <Volume2 size={14} strokeWidth={1.5} />
+                          <span>Speak</span>
                         </button>
                       </div>
                     )}
@@ -380,15 +412,14 @@ const ChatView = ({ initialPrompt }) => {
             })
           )}
 
-          {/* Typing Indicator */}
           {isGenerating && (
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-[var(--cyan-primary)]/20 border border-[var(--border-cyan)] flex items-center justify-center">
-                <Bot className="w-4 h-4 text-[var(--cyan-primary)] animate-pulse" />
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-raised)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--accent)]">
+                <Bot size={16} strokeWidth={1.5} />
               </div>
-              <div className="px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-hud text-[var(--cyan-primary)] flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[var(--cyan-primary)] animate-ping"></span>
-                <span>JARVIS IS PROCESSING QUERY...</span>
+              <div className="px-4 py-2.5 rounded-xl bg-[var(--bg-deep)] border border-[var(--border-subtle)] text-[13px] font-mono-num text-[var(--text-secondary)] flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                <span>Generating response</span>
               </div>
             </div>
           )}
@@ -396,63 +427,63 @@ const ChatView = ({ initialPrompt }) => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Bottom Input Controls */}
-        <div className="p-4 border-t border-[var(--border-muted)] bg-black/40">
+        {/* Composer */}
+        <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-deep)]/50 shrink-0">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendMessage();
             }}
-            className="flex items-center gap-2 relative"
+            className="flex items-center gap-2"
           >
-            {/* Speech Recognition Mic Toggle */}
             <button
               type="button"
               onClick={() => (isListening ? stopListening() : startListening())}
-              className={`p-3 rounded-xl border transition-all ${
+              className={`h-10 w-10 shrink-0 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                 isListening
-                  ? 'bg-rose-500/20 text-rose-400 border-rose-500 animate-pulse shadow-[0_0_15px_#f43f5e]'
-                  : 'hud-btn-ghost'
+                  ? 'bg-[#2a1518] text-[var(--negative)] border-[var(--negative)]/50'
+                  : 'bg-[var(--bg-raised)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'
               }`}
-              title={isListening ? 'Stop Speech Recognition' : 'Voice Speech-to-Text Input'}
+              title={isListening ? 'Stop voice input' : 'Voice input'}
             >
-              {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              {isListening ? (
+                <MicOff size={16} strokeWidth={1.5} />
+              ) : (
+                <Mic size={16} strokeWidth={1.5} />
+              )}
             </button>
 
-            {/* Input field */}
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={isListening ? 'Listening to voice...' : 'Enter prompt or request JARVIS command...'}
-              className="hud-input py-3 pr-24 rounded-xl text-sm"
+              placeholder={isListening ? 'Listening' : 'Message JARVIS'}
+              className="field-input h-10 flex-1"
               disabled={isGenerating}
             />
 
-            {/* Regenerate or Send */}
-            <div className="absolute right-2 flex items-center gap-1">
-              {messages.length > 0 && !isGenerating && (
-                <button
-                  type="button"
-                  onClick={handleRegenerate}
-                  title="Regenerate last response"
-                  className="p-2 text-slate-400 hover:text-[var(--cyan-primary)] transition-colors"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-              )}
-
+            {messages.length > 0 && !isGenerating && (
               <button
-                type="submit"
-                disabled={!input.trim() || isGenerating}
-                className="hud-btn py-2 px-3 text-xs"
+                type="button"
+                onClick={handleRegenerate}
+                title="Regenerate response"
+                className="btn-secondary h-10 w-10 px-0 shrink-0"
               >
-                <Send className="w-4 h-4" />
+                <RotateCcw size={16} strokeWidth={1.5} />
               </button>
-            </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={!input.trim() || isGenerating}
+              className="btn-primary h-10 px-4 shrink-0"
+            >
+              <Send size={16} strokeWidth={1.5} />
+              <span className="hidden sm:inline">Send</span>
+            </button>
           </form>
         </div>
-      </div>
+      </section>
     </div>
   );
 };
